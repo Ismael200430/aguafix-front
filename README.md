@@ -8,7 +8,6 @@ Pagina web estatica (HTML + CSS + JavaScript, sin dependencias) para que los ciu
 
 ## Configuracion
 
-Edita `config.js` y pon la URL de la API publicada (el dominio de No-IP, **no localhost**):
 
 ```js
 window.AGUAFIX_API_URL = "http://aguafix-equipo1.ddns.net";
@@ -16,7 +15,7 @@ window.AGUAFIX_API_URL = "http://aguafix-equipo1.ddns.net";
 
 ## Ejecutar
 
-Abre `index.html` en el navegador, o sirvelo con `npx serve .` y entra a la URL que indique.
+Abre `index.html` en el navegador, o sirvelo con `npx serve .` y entra a la URL
 
 > La API publicada usa **HTTP** (sin certificado). Un navegador bloquea llamadas HTTP desde paginas HTTPS
 > ("contenido mixto"), por eso el front no debe publicarse en un hosting con HTTPS forzado
