@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AguaFix - Reporta fugas de agua</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>💧 AguaFix</h1>
+    <div id="session" hidden>
+      <span id="user-name"></span>
+      <button id="logout" class="secondary">Salir</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="config-warning" class="error" hidden></p>
+
+    <!-- Registro / Login -->
+    <section id="auth-view" class="card">
+      <div class="tabs">
+        <button id="tab-login" class="tab active">Iniciar sesion</button>
+        <button id="tab-register" class="tab">Registrarse</button>
+      </div>
+
+      <form id="login-form">
+        <label>Correo <input type="email" name="email" required /></label>
+        <label>Contraseña <input type="password" name="password" required /></label>
+        <button type="submit">Entrar</button>
+      </form>
+
+      <form id="register-form" hidden>
+        <label>Nombre <input type="text" name="name" required /></label>
+        <label>Correo <input type="email" name="email" required /></label>
+        <label>Contraseña (min. 6) <input type="password" name="password" minlength="6" required /></label>
+        <button type="submit">Crear cuenta</button>
+      </form>
+      <p id="auth-message" class="error" role="alert"></p>
+    </section>
+
+    <!-- Reportes -->
+    <div id="reports-view" hidden>
+      <section class="card">
+        <h2>Reportar una fuga</h2>
+        <form id="report-form">
+          <label>Direccion o referencia <input type="text" name="address" required /></label>
+          <label>Que se observa <textarea name="description" rows="3" required></textarea></label>
+          <label>Severidad
+            <select name="severity" required>
+              <option value="low">Baja</option>
+              <option value="medium">Media</option>
+              <option value="high">Alta</option>
+            </select>
+          </label>
+          <label>Telefono de contacto <input type="tel" name="reporterPhone" required /></label>
+          <label>Foto de la fuga <input type="file" name="photo" accept="image/*" required /></label>
+          <button type="submit">Enviar reporte</button>
+        </form>
+        <p id="report-message" role="alert"></p>
+      </section>
+
+      <section>
+        <h2>Reportes</h2>
+        <div id="reports-list" class="grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
