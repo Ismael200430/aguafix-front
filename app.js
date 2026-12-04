@@ -38,6 +38,7 @@ function render() {
 // --- Registro y login ---
 $("tab-login").onclick = () => switchTab(true);
 $("tab-register").onclick = () => switchTab(false);
+
 function switchTab(login) {
   $("login-form").hidden = !login;
   $("register-form").hidden = login;
@@ -54,57 +55,107 @@ function jsonBody(form) {
   };
 }
 
+// Inicio de sesion con bloqueo temporal del boton
 $("login-form").onsubmit = async (e) => {
   e.preventDefault();
-  try {
-    const user = await request("/auth/login", jsonBody(e.target));
-    localStorage.setItem(SESSION_KEY, JSON.stringify(user));
-    e.target.reset();
-    render();
-  } catch (err) { $("auth-message").textContent = err.message; }
-};
 
-$("register-form").onsubmit = async (e) => {
-  e.preventDefault();
+  const form = e.target;
+  const btn = form.querySelector("button");
+  const msg = $("auth-message");
+
+  if (btn.disabled) return;
+
+  btn.disabled = true;
+  msg.className = "";
+  msg.textContent = "Iniciando sesión...";
+
   try {
-    await request("/auth/register", jsonBody(e.target));
-    e.target.reset();
-    switchTab(true);
-    $("auth-message").className = "ok";
-    $("auth-message").textContent = "Cuenta creada. Ahora inicia sesion.";
+    const user = await request("/auth/login", jsonBody(form));
+    localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+    form.reset();
+    msg.textContent = "";
+    render();
   } catch (err) {
-    $("auth-message").className = "error";
-    $("auth-message").textContent = err.message;
+    msg.className = "error";
+    msg.textContent = err.message;
+  } finally {
+    btn.disabled = false;
   }
 };
 
-$("logout").onclick = () => { localStorage.removeItem(SESSION_KEY); render(); };
+// Registro con bloqueo temporal del boton
+$("register-form").onsubmit = async (e) => {
+  e.preventDefault();
+
+  const form = e.target;
+  const btn = form.querySelector("button");
+  const msg = $("auth-message");
+
+  if (btn.disabled) return;
+
+  btn.disabled = true;
+  msg.className = "";
+  msg.textContent = "Creando cuenta...";
+
+  try {
+    await request("/auth/register", jsonBody(form));
+    form.reset();
+    switchTab(true);
+    msg.className = "ok";
+    msg.textContent = "Cuenta creada. Ahora inicia sesión.";
+  } catch (err) {
+    msg.className = "error";
+    msg.textContent = err.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+$("logout").onclick = () => {
+  localStorage.removeItem(SESSION_KEY);
+  render();
+};
 
 // --- Reportes ---
 $("report-form").onsubmit = async (e) => {
   e.preventDefault();
   const btn = e.target.querySelector("button");
   const msg = $("report-message");
-  btn.disabled = true; msg.className = ""; msg.textContent = "Enviando...";
+
+  btn.disabled = true;
+  msg.className = "";
+  msg.textContent = "Enviando...";
+
   try {
     // multipart/form-data: el navegador pone el boundary, no se fija Content-Type
-    await request("/reports", { method: "POST", body: new FormData(e.target) });
+    await request("/reports", {
+      method: "POST",
+      body: new FormData(e.target)
+    });
+
     e.target.reset();
-    msg.className = "ok"; msg.textContent = "Reporte enviado. ¡Gracias!";
+    msg.className = "ok";
+    msg.textContent = "Reporte enviado. ¡Gracias!";
     loadReports();
   } catch (err) {
-    msg.className = "error"; msg.textContent = err.message;
-  } finally { btn.disabled = false; }
+    msg.className = "error";
+    msg.textContent = err.message;
+  } finally {
+    btn.disabled = false;
+  }
 };
 
 async function loadReports() {
   const list = $("reports-list");
   list.textContent = "Cargando...";
+
   try {
     const reports = await request("/reports");
     list.textContent = reports.length ? "" : "Aun no hay reportes.";
     reports.forEach((r) => list.appendChild(card(r)));
-  } catch (err) { list.textContent = err.message; }
+  } catch (err) {
+    list.textContent = err.message;
+  }
 }
 
 // Se construye con textContent (nunca innerHTML) para evitar XSS
